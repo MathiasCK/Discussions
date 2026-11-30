@@ -6,34 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <PropertyGroup Condition=" '$(RunConfiguration)' == 'https' " />
-  <PropertyGroup Condition=" '$(RunConfiguration)' == 'http' " />
-  <ItemGroup>
-    <None Remove="DAL\" />
-    <None Remove="Views\Discussions\" />
-    <None Remove="Views\Comments\" />
-    <None Remove="Views\Logout\" />
-    <None Remove="Views\Signup\" />
-    <None Remove="DiscussionDatabase.db-wal" />
-    <None Remove="DiscussionDatabase.db-shm" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="DAL\" />
-    <Folder Include="Views\Discussions\" />
-    <Folder Include="Views\Comments\" />
-    <Folder Include="Views\Logout\" />
-    <Folder Include="Views\Signup\" />
-  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="11.0.0" />
   </ItemGroup>
-  <ItemGroup>
-    <Compile Update="DAL\SignupRepository.cs">
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Compile>
-  </ItemGroup>
+
 </Project>
