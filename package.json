@@ -1,0 +1,19 @@
+{
+	"name": "@discussions",
+	"private": true,
+	"description": "Tailwind CSS build for the Discussions ASP.NET Core MVC app.",
+	"license": "MIT",
+	"packageManager": "bun@1.2.16",
+	"scripts": {
+		"css:build": "tailwindcss --input ./Styles/app.css --output ./wwwroot/css/app.css --minify",
+		"css:dev": "tailwindcss --input ./Styles/app.css --output ./wwwroot/css/app.css --watch",
+		"dev": "dotnet watch run",
+		"build": "dotnet build",
+		"db:reset": "rm -f DiscussionDatabase.db DiscussionDatabase.db-shm DiscussionDatabase.db-wal",
+		"certs:trust": "dotnet dev-certs https --trust"
+	},
+	"devDependencies": {
+		"@tailwindcss/cli": "^4.3.5",
+		"tailwindcss": "^4.3.5"
+	}
+}
