@@ -10,13 +10,16 @@
 		"js:build": "bun build ./Scripts/app.ts --outdir ./wwwroot/js --minify",
 		"js:dev": "bun build ./Scripts/app.ts --outdir ./wwwroot/js --watch",
 		"typecheck": "tsc --noEmit",
-		"dev": "dotnet watch run",
+		"dev": "concurrently -n css,ts,net -c cyan,yellow,magenta \"bun run css:dev\" \"bun run js:dev\" \"bun run dev:net\"",
+		"dev:net": "dotnet watch run",
+		"dev:kill": "pkill -f 'dotnet-watch.dll'; pkill -f 'bin/Debug/net11.0/Discussions'; true",
 		"build": "dotnet build",
 		"db:reset": "rm -f DiscussionDatabase.db DiscussionDatabase.db-shm DiscussionDatabase.db-wal",
 		"certs:trust": "dotnet dev-certs https --trust"
 	},
 	"devDependencies": {
 		"@tailwindcss/cli": "^4.3.5",
+		"concurrently": "^10.0.7",
 		"htmx.org": "^2.0.11",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.0.2"

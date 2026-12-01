@@ -43,9 +43,6 @@
 
   <ItemGroup>
     <Watch Remove="DiscussionDatabase.db*" />
-    <Watch Remove="wwwroot/css/app.css" />
-    <Watch Remove="wwwroot/js/app.js" />
-    <Watch Remove="wwwroot/js/htmx.min.js" />
   </ItemGroup>
 
 </Project>
