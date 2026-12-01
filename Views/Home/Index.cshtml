@@ -1,11 +1,28 @@
 ﻿@{
     ViewData["Title"] = "Home";
-    var userLoggedIn = Context.Session.GetString("UserEmail");
+
+    var userEmail = Context.Session.GetString("UserEmail") ?? "";
+    var initial = string.IsNullOrEmpty(userEmail) ? "?" : userEmail[..1];
 }
 
-<section class="text-center">
-    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Welcome @userLoggedIn</h1>
-    <p class="mt-3 text-neutral-600">Join or create a discussion</p>
+<section class="flex flex-col items-start gap-6">
+    <span class="avatar size-12 text-base">@initial</span>
 
-    <a class="btn mt-8" asp-controller="Discussions" asp-action="Index">View discussions</a>
+    <div>
+        <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Welcome back</h1>
+        <p class="mt-2 text-neutral-600 dark:text-neutral-400">
+            Signed in as <span class="font-medium text-neutral-900 dark:text-neutral-100">@userEmail</span>
+        </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+        <a class="btn group" asp-controller="Discussions" asp-action="Index">
+            Browse discussions
+            <svg class="size-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+        </a>
+
+        <a class="btn-secondary" asp-controller="Discussions" asp-action="Create">Start a discussion</a>
+    </div>
 </section>
