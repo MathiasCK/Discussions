@@ -5,7 +5,7 @@
     var authorEmail = Model.Author?.Email ?? "unknown";
 }
 
-<li class="card p-4" id="comment-@Model.Id">
+<li class="card p-4 transition-opacity duration-200" id="comment-@Model.Id">
     <div class="flex items-center gap-2">
         <span class="avatar">@authorEmail[..1]</span>
         <span class="meta truncate">@authorEmail</span>
@@ -14,11 +14,19 @@
 
         @if (isAuthor)
         {
-            <a class="icon-btn ml-auto size-7 hover:text-red-600" asp-controller="Comments" asp-action="Delete" asp-route-commentId="@Model.Id" aria-label="Delete reply">
-                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
-                </svg>
-            </a>
+            <form class="ml-auto"
+                  asp-controller="Comments" asp-action="DeleteComment" method="post"
+                  asp-route-id="@Model.Id" asp-route-discussionId="@Model.DiscussionId"
+                  hx-post="@Url.Action("DeleteComment", "Comments", new { id = Model.Id, discussionId = Model.DiscussionId })"
+                  hx-target="#comment-@Model.Id"
+                  hx-swap="outerHTML swap:200ms"
+                  hx-confirm="Delete this reply?">
+                <button type="submit" class="icon-btn size-7 hover:text-red-600" aria-label="Delete reply">
+                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+                    </svg>
+                </button>
+            </form>
         }
     </div>
 

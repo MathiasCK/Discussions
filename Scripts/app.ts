@@ -55,9 +55,25 @@ const applyRelativeTimes = (scope: ParentNode) => {
 	}
 };
 
+const syncReplyCount = () => {
+	const list = document.querySelector(".comment-list");
+	const label = document.querySelector("[data-reply-count]");
+
+	if (!list || !label) {
+		return;
+	}
+
+	const count = list.querySelectorAll("li").length;
+
+	label.textContent = `${count} ${count === 1 ? "reply" : "replies"}`;
+};
+
+
 const enhance = (scope: ParentNode) => {
 	autoDismiss(scope);
 	applyRelativeTimes(scope);
+	syncReplyCount();
+
 };
 
 enhance(document);

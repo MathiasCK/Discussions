@@ -72,10 +72,19 @@ namespace Discussions.Controllers
         }
 
         [HttpPost]
-        [HttpPost]
         public async Task<IActionResult> DeleteComment(string id, string discussionId)
         {
-            bool deleted = await _commentsRepository.DeleteComment(id);
+            var deleted = await _commentsRepository.DeleteComment(id);
+
+            if (Request.Headers.ContainsKey("HX-Request"))
+            {
+                if (!deleted)
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError);
+                }
+
+                return new EmptyResult();
+            }
 
             if (!deleted)
             {
