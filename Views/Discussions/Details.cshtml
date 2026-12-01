@@ -1,117 +1,69 @@
 ﻿@model Discussion
 @{
+    ViewData["Title"] = Model.Topic;
 
     var sessionId = Context.Session.GetString("UserId");
-    var successMessage = ViewBag.SuccessMessage as string;
-    var errorMessage = ViewBag.ErrorMessage as string;
+    var isAuthor = sessionId is not null && sessionId == Model.Author?.Id;
+    var authorEmail = Model.Author?.Email ?? "unknown";
+    var comments = Model.Comments.OrderByDescending(c => c.Created).ToList();
 }
 
+<a class="meta mb-6 inline-flex items-center gap-1.5 hover:text-neutral-900 dark:hover:text-neutral-100" asp-controller="Discussions" asp-action="Index">
+    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5M12 19l-7-7 7-7" />
+    </svg>
+    All discussions
+</a>
 
-@if (!string.IsNullOrEmpty(successMessage))
-{
-    <div id="successMessage" class="alert alert-success">
-        @successMessage
-    </div>
-}
+<article class="card p-6">
+    <header class="flex items-start justify-between gap-4">
+        <h1 class="text-2xl font-semibold tracking-tight text-balance">@Model.Topic</h1>
 
-@if (!string.IsNullOrEmpty(errorMessage))
-{
-    <div id="errorMessage" class="alert alert-danger">
-        @errorMessage
-    </div>
-}
-
-<header class="mb-2">
-    <a asp-controller="Discussions" asp-action="Index" class="btn btn-primary">Back to Discussions</a>
-</header>
-
-<article class="card">
-    <div class="card-header">
-        @Model.Topic
-    </div>
-    <div class="card-body">
-        <blockquote class="blockquote mb-0">
-            <div class="mb-2">
-                <p>@Model.Body</p>
+        @if (isAuthor)
+        {
+            <div class="flex shrink-0 gap-2">
+                <a class="btn-secondary px-3 py-1.5 text-xs" asp-controller="Discussions" asp-action="Update" asp-route-id="@Model.Id">Edit</a>
+                <a class="btn-danger px-3 py-1.5 text-xs" asp-controller="Discussions" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
             </div>
-            <footer class="blockquote-footer"><cite title="Source Title">@Model?.Author?.Email.</cite></footer>
-            @if (sessionId == Model?.Author?.Id)
-            {
-                <a asp-controller="Discussions" asp-action="Update" asp-route-id="@Model?.Id" class="btn btn-warning">Update</a>
-                <a asp-controller="Discussions" asp-action="Delete" asp-route-id="@Model?.Id" class="btn btn-danger">Delete</a>
-            }
-        </blockquote>
-    </div>
-    <div class="card-footer text-muted date">
-        @Model?.Created
-    </div>
+        }
+    </header>
+
+    <p class="mt-4 whitespace-pre-line text-neutral-700 dark:text-neutral-300">@Model.Body</p>
+
+    <footer class="mt-6 flex items-center gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+        <span class="avatar">@authorEmail[..1]</span>
+        <span class="meta truncate">@authorEmail</span>
+
+        @if (Model.Created.HasValue)
+        {
+            <span class="meta">·</span>
+            <time class="meta shrink-0" datetime="@Model.Created.Value.ToString("o")" data-relative>@Model.Created.Value.ToString("yyyy-MM-dd")</time>
+        }
+    </footer>
 </article>
 
-<section class="mt-2 mb-2">
-    <h4>Comments</h4>
-    <a class="btn btn-success" asp-controller="Comments" asp-action="Create" asp-route-discussionId="@Model.Id">
-        Create new comment
-    </a>
-</section>
+<section class="mt-10">
+    <header class="mb-4 flex items-center justify-between gap-4">
+        <h2 class="text-lg font-semibold tracking-tight">
+            @comments.Count @(comments.Count == 1 ? "reply" : "replies")
+        </h2>
 
-@foreach (Comment comment in Model.Comments)
-{
+        <a class="btn-secondary px-3 py-1.5 text-xs" asp-controller="Comments" asp-action="Create" asp-route-discussionId="@Model.Id">Add reply</a>
+    </header>
 
-    <article class="card mb-2" style="width: 18rem;">
-        <div class="card-body">
-            <blockquote class="blockquote mb-0">
-                <div class="mb-2">
-                    <p>@comment.Text</p>
-                </div>
-                <footer class="blockquote-footer"><cite title="Source Title">@comment?.Author?.Email</cite></footer>
-                @if (sessionId == comment?.Author?.Id)
-                {
-                    <a asp-controller="Comments" asp-action="Delete" asp-route-commentId="@comment?.Id" class="btn btn-danger">Delete</a>
-                }
-            </blockquote>
+    @if (comments.Count == 0)
+    {
+        <div class="card p-8 text-center">
+            <p class="meta">No replies yet. Start the conversation.</p>
         </div>
-        <div class="card-footer text-muted date">
-            @comment?.Created
-        </div>
-    </article>
-}
-
-<script>// Function taken from https://stackoverflow.com/questions/3177836/how-to-format-time-since-xxx-e-g-4-minutes-ago-similar-to-stack-exchange-site
-    const formatDateTime = dateTime => {
-        
-        const parts = dateTime.split(/[\s/:-]/);
-        const formattedDate = new Date(parseInt(parts[2], 10), parseInt(parts[1] - 1, 10), parseInt(parts[0], 10), parseInt(parts[3], 10), parseInt(parts[4], 10), parseInt(parts[5], 10))
-
-        const seconds = Math.floor((new Date() - formattedDate) / 1000);
-
-        let interval = seconds / 31536000;
-
-        if (interval > 1) {
-            return Math.floor(interval) + " years ago";
-        }
-        interval = seconds / 2592000;
-        if (interval > 1) {
-            return Math.floor(interval) + " months ago";
-        }
-        interval = seconds / 86400;
-        if (interval > 1) {
-            return Math.floor(interval) + " days ago";
-        }
-        interval = seconds / 3600;
-        if (interval > 1) {
-            return Math.floor(interval) + " hours ago";
-        }
-        interval = seconds / 60;
-        if (interval > 1) {
-            return Math.floor(interval) + " minutes ago";
-        }
-        return "Less than a minute ago";
     }
-
-    const dates = document.querySelectorAll('.date');
-
-    dates.forEach(date => {
-        date.textContent = formatDateTime(date.textContent.trim());
-    })</script>
-<script>setTimeout(() => document.getElementById("errorMessage").style.display = "none", 3000);</script>
-<script>setTimeout(() => document.getElementById("successMessage").style.display = "none", 3000);</script>
+    else
+    {
+        <ul id="comments" class="flex flex-col gap-3">
+            @foreach (var comment in comments)
+            {
+                <partial name="_Comment" model="comment" />
+            }
+        </ul>
+    }
+</section>
