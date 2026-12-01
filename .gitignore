@@ -52,3 +52,5 @@ msbuild.wrn
 *.db-wal
 
 node_modules/
+
+wwwroot/css/app.css

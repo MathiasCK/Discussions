@@ -12,4 +12,21 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="11.0.0" />
   </ItemGroup>
 
+    <ItemGroup>
+    <TailwindInput Include="Styles/app.css" />
+    <TailwindInput Include="Views/**/*.cshtml" />
+  </ItemGroup>
+
+  <Target Name="TailwindInstall" BeforeTargets="TailwindBuild"
+          Condition="!Exists('$(MSBuildProjectDirectory)/node_modules')">
+    <Exec Command="bun install --frozen-lockfile" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild"
+          Inputs="@(TailwindInput)"
+          Outputs="$(MSBuildProjectDirectory)/wwwroot/css/app.css">
+    <Exec Command="bun run css:build" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+
 </Project>
