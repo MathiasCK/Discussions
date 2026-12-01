@@ -7,6 +7,9 @@
 	"scripts": {
 		"css:build": "tailwindcss --input ./Styles/app.css --output ./wwwroot/css/app.css --minify",
 		"css:dev": "tailwindcss --input ./Styles/app.css --output ./wwwroot/css/app.css --watch",
+		"js:build": "bun build ./Scripts/app.ts --outdir ./wwwroot/js --minify",
+		"js:dev": "bun build ./Scripts/app.ts --outdir ./wwwroot/js --watch",
+		"typecheck": "tsc --noEmit",
 		"dev": "dotnet watch run",
 		"build": "dotnet build",
 		"db:reset": "rm -f DiscussionDatabase.db DiscussionDatabase.db-shm DiscussionDatabase.db-wal",
@@ -14,7 +17,8 @@
 	},
 	"devDependencies": {
 		"@tailwindcss/cli": "^4.3.5",
-    "htmx.org": "^2.0.11",
-		"tailwindcss": "^4.3.5"
+		"htmx.org": "^2.0.11",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^7.0.2"
 	}
 }

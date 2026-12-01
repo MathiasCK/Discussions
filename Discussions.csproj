@@ -35,4 +35,11 @@
           DestinationFolder="$(MSBuildProjectDirectory)/wwwroot/js" />
   </Target>
 
+    <Target Name="BuildAppScript" BeforeTargets="BeforeBuild"
+          Inputs="$(MSBuildProjectDirectory)/Scripts/app.ts"
+          Outputs="$(MSBuildProjectDirectory)/wwwroot/js/app.js">
+    <Exec Command="bun run js:build" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+
 </Project>
