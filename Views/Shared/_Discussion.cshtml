@@ -1,11 +1,25 @@
 ﻿@model Discussion
+@{
+    var authorEmail = Model.Author?.Email ?? "unknown";
+    var replies = Model.Comments.Count;
+}
 
-<a asp-controller="Discussions" asp-action="Details" asp-route-id="@Model?.Id" class="btn">
-    <div class="card" style="width: 18rem; height: 18rem;">
-        <div class="card-body" style="display: flex; flex-direction: column; justify-content: space-between;">
-            <h5 class="card-title">@Model.Topic</h5>
-            <p class="card-text" style="display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: 3; height: 80%;">@Model?.Body</p>
-            <p class="card-text"><small class="text-muted">By @Model?.Author?.Email</small></p>
-        </div>
+<a class="card-link group flex flex-col gap-3" asp-controller="Discussions" asp-action="Details" asp-route-id="@Model.Id">
+    <h2 class="font-semibold tracking-tight decoration-neutral-300 underline-offset-4 group-hover:underline">@Model.Topic</h2>
+
+    <p class="line-clamp-3 text-sm text-neutral-600 dark:text-neutral-400">@Model.Body</p>
+
+    <div class="mt-auto flex items-center gap-2 pt-2">
+        <span class="avatar">@authorEmail[..1]</span>
+        <span class="meta truncate">@authorEmail</span>
+
+        @if (Model.Created.HasValue)
+        {
+            <span class="meta">·</span>
+            <time class="meta shrink-0" datetime="@Model.Created.Value.ToString("o")" data-relative>@Model.Created.Value.ToString("yyyy-MM-dd")</time>
+        }
+
+        <span class="meta">·</span>
+        <span class="meta shrink-0">@replies @(replies == 1 ? "reply" : "replies")</span>
     </div>
 </a>

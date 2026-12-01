@@ -21,10 +21,49 @@ const autoDismiss = (scope: ParentNode) => {
 	}
 };
 
-autoDismiss(document);
+const relativeTime = new Intl.RelativeTimeFormat(undefined, {
+	numeric: "auto",
+});
+
+const units: [Intl.RelativeTimeFormatUnit, number][] = [
+	["year", 31536000],
+	["month", 2592000],
+	["day", 86400],
+	["hour", 3600],
+	["minute", 60],
+];
+
+const formatRelative = (iso: string) => {
+	const seconds = (Date.parse(iso) - Date.now()) / 1000;
+
+	for (const [unit, size] of units) {
+		if (Math.abs(seconds) >= size) {
+			return relativeTime.format(Math.round(seconds / size), unit);
+		}
+	}
+
+	return relativeTime.format(0, "second");
+};
+
+const applyRelativeTimes = (scope: ParentNode) => {
+	for (const el of scope.querySelectorAll<HTMLTimeElement>(
+		"time[data-relative]",
+	)) {
+		if (el.dateTime) {
+			el.textContent = formatRelative(el.dateTime);
+		}
+	}
+};
+
+const enhance = (scope: ParentNode) => {
+	autoDismiss(scope);
+	applyRelativeTimes(scope);
+};
+
+enhance(document);
 
 document.body.addEventListener("htmx:afterSwap", (event: Event) => {
 	if (event.target instanceof Element) {
-		autoDismiss(event.target);
+		enhance(event.target);
 	}
 });

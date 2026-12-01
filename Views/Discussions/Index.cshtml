@@ -1,43 +1,40 @@
 ﻿@model IEnumerable<Discussion>
 @{
+    ViewData["Title"] = "Discussions";
 
-    var userLoggedIn = Context.Session.GetString("UserEmail");
-    var errorMessage = ViewBag.ErrorMessage as string;
-    var successMessage = ViewBag.SuccessMessage as string;
+    var discussions = Model.ToList();
 }
 
-@if (!string.IsNullOrEmpty(errorMessage))
-{
-    <div id="errorMessage" class="alert alert-danger">
-        @errorMessage
+<header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Discussions</h1>
+        <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+            @discussions.Count @(discussions.Count == 1 ? "conversation" : "conversations")
+        </p>
     </div>
-}
 
-@if (!string.IsNullOrEmpty(successMessage))
-{
-    <div id="successMessage" class="alert alert-success">
-        @successMessage
-    </div>
-}
-
-<header class="row mb-5">
-    <div class="col text-center">
-        <h1 class="display-3">Discussions</h1>
-        <p class="lead">Join or create a discussion</p>
-        <a class="btn btn-outline-success btn-lg" asp-controller="Discussions" asp-action="Create">
-            Create new discussion
-        </a>
-    </div>
+    <a class="btn" asp-controller="Discussions" asp-action="Create">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+        </svg>
+        New discussion
+    </a>
 </header>
 
-<center>
-    @foreach (var discussion in Model)
-    {
-        <partial name="_Discussion" model="discussion" />
-    }
-</center>
-
-<script>setTimeout(() => document.getElementById("errorMessage").style.display = "none", 3000);</script>
-<script>setTimeout(() => document.getElementById("successMessage").style.display = "none", 3000);</script>
-
-
+@if (discussions.Count == 0)
+{
+    <div class="card flex flex-col items-center gap-2 p-12 text-center">
+        <p class="font-medium">No discussions yet</p>
+        <p class="meta">Be the first to start one.</p>
+        <a class="btn mt-4" asp-controller="Discussions" asp-action="Create">Start a discussion</a>
+    </div>
+}
+else
+{
+    <div class="grid gap-4 sm:grid-cols-2">
+        @foreach (var discussion in discussions)
+        {
+            <partial name="_Discussion" model="discussion" />
+        }
+    </div>
+}
