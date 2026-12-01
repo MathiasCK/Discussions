@@ -5,10 +5,10 @@
 
 @if (!string.IsNullOrEmpty(errorMessage))
 {
-    <div class="alert alert-error mb-6" data-auto-dismiss>@errorMessage</div>
+    <div class="alert alert-error mb-6 transition-opacity duration-200" data-auto-dismiss>@errorMessage</div>
 }
 
 @if (!string.IsNullOrEmpty(successMessage))
 {
-    <div class="alert alert-success mb-6" data-auto-dismiss>@successMessage</div>
+    <div class="alert alert-success mb-6 transition-opacity duration-200" data-auto-dismiss>@successMessage</div>
 }

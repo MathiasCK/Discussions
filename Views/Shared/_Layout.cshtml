@@ -5,28 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Discussions</title>
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <script>
+        (() => {
+            try {
+                const stored = localStorage.getItem("theme");
+                const dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+                document.documentElement.classList.toggle("dark", dark);
+            } catch { }
+        })();
+    </script>
 </head>
-<body class="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
-    <header class="border-b border-neutral-200 bg-white">
+<body>
+    <header class="sticky top-0 z-10 border-b border-neutral-200 bg-neutral-50/80 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/80">
         <nav class="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <a class="text-base font-bold tracking-tight" asp-controller="Home" asp-action="Index">Discussions</a>
+            <a class="text-sm font-bold tracking-tight" asp-controller="Home" asp-action="Index">Discussions</a>
 
-            <ul class="flex items-center gap-1">
-                <li><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
-                <li><a class="nav-link" asp-controller="Discussions" asp-action="Index">Discussions</a></li>
-                <li><a class="nav-link" asp-controller="Logout" asp-action="Index">Logout</a></li>
-            </ul>
+            <div class="flex items-center gap-1">
+                <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                <a class="nav-link" asp-controller="Discussions" asp-action="Index">Discussions</a>
+                <a class="nav-link" asp-controller="Logout" asp-action="Index">Logout</a>
+
+                <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">
+                    <svg class="size-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    <svg class="hidden size-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                </button>
+            </div>
         </nav>
     </header>
 
     <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <partial name="_Alerts" />
         @RenderBody()
     </main>
 
-    <script>
-        for (const el of document.querySelectorAll("[data-auto-dismiss]")) {
-            setTimeout(() => el.remove(), 3000);
-        }
-    </script>
+    <script src="~/js/htmx.min.js" asp-append-version="true"></script>
+    <script src="~/js/app.js" asp-append-version="true"></script>
 </body>
 </html>
