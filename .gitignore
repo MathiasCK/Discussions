@@ -54,3 +54,5 @@ msbuild.wrn
 node_modules/
 
 wwwroot/css/app.css
+
+wwwroot/js/htmx.min.js
