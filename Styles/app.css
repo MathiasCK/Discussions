@@ -15,6 +15,18 @@
 }
 
 @layer components {
+  .comment-list:has(li) + .empty-state {
+    @apply hidden;
+  }
+
+  .spinner {
+    @apply hidden;
+  }
+
+  .htmx-request .spinner {
+    @apply inline-block;
+  }
+
   .nav-link {
     @apply rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100;
   }

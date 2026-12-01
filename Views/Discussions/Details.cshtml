@@ -43,27 +43,37 @@
 </article>
 
 <section class="mt-10">
-    <header class="mb-4 flex items-center justify-between gap-4">
-        <h2 class="text-lg font-semibold tracking-tight">
-            @comments.Count @(comments.Count == 1 ? "reply" : "replies")
-        </h2>
+    <h2 class="mb-4 text-lg font-semibold tracking-tight">
+        @comments.Count @(comments.Count == 1 ? "reply" : "replies")
+    </h2>
 
-        <a class="btn-secondary px-3 py-1.5 text-xs" asp-controller="Comments" asp-action="Create" asp-route-discussionId="@Model.Id">Add reply</a>
-    </header>
+    <form class="card mb-6 p-4"
+          asp-controller="Comments" asp-action="CreateComment" method="post"
+          hx-post="@Url.Action("CreateComment", "Comments")"
+          hx-target=".comment-list"
+          hx-swap="afterbegin"
+          hx-on::after-request="if (event.detail.successful) this.reset()">
+        <input type="hidden" name="discussionId" value="@Model.Id" />
 
-    @if (comments.Count == 0)
-    {
-        <div class="card p-8 text-center">
-            <p class="meta">No replies yet. Start the conversation.</p>
+        <label class="form-label" for="comment">Add a reply</label>
+        <textarea id="comment" name="comment" rows="3" maxlength="100" required
+                  class="form-input resize-y" placeholder="Share your thoughts…"></textarea>
+
+        <div class="mt-3 flex items-center justify-end gap-3">
+            <span class="meta spinner">Posting…</span>
+            <button type="submit" class="btn">Post reply</button>
         </div>
-    }
-    else
-    {
-        <ul id="comments" class="flex flex-col gap-3">
-            @foreach (var comment in comments)
-            {
-                <partial name="_Comment" model="comment" />
-            }
-        </ul>
-    }
+    </form>
+
+    <ul class="comment-list flex flex-col gap-3">
+        @foreach (var comment in comments)
+        {
+            <partial name="_Comment" model="comment" />
+        }
+    </ul>
+
+    <div class="empty-state card p-8 text-center">
+        <p class="meta">No replies yet. Start the conversation.</p>
+    </div>
 </section>
+

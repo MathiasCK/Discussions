@@ -29,15 +29,25 @@ namespace Discussions.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateComment(string comment, string discussionId)
         {
+            var newComment = new Comment
+            {
+                Id = Guid.NewGuid().ToString(),
+                DiscussionId = discussionId,
+                Text = comment,
+                Created = DateTime.Now,
+            };
 
-            var newComment = new Comment();
+            var created = await _commentsRepository.CreateComment(newComment);
 
-            newComment.Id = Guid.NewGuid().ToString();
-            newComment.DiscussionId = discussionId;
-            newComment.Text = comment;
-            newComment.Created = DateTime.Now;
+            if (Request.Headers.ContainsKey("HX-Request"))
+            {
+                if (!created)
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError);
+                }
 
-            bool created = await _commentsRepository.CreateComment(newComment);
+                return PartialView("_Comment", newComment);
+            }
 
             if (!created)
             {
