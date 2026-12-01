@@ -26,7 +26,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-DbInit.Seed(app);
+if (app.Environment.IsDevelopment())
+{
+    DbInit.Seed(app);
+}
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
