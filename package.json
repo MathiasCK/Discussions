@@ -15,7 +15,9 @@
 		"dev:kill": "pkill -f 'dotnet-watch.dll'; pkill -f 'bin/Debug/net11.0/Discussions'; true",
 		"build": "dotnet build",
 		"db:reset": "rm -f DiscussionDatabase.db DiscussionDatabase.db-shm DiscussionDatabase.db-wal",
-		"certs:trust": "dotnet dev-certs https --trust"
+		"certs:trust": "dotnet dev-certs https --trust",
+		"format": "dotnet format Discussions.sln",
+		"format:check": "dotnet format Discussions.sln --verify-no-changes"
 	},
 	"devDependencies": {
 		"@tailwindcss/cli": "^4.3.5",

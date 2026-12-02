@@ -1,4 +1,4 @@
-﻿using Discussions.Controllers;
+using Discussions.Controllers;
 using Discussions.DAL;
 using Microsoft.EntityFrameworkCore;
 

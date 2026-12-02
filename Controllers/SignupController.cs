@@ -1,43 +1,42 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Discussions.Models;
 using Discussions.DAL;
+using Discussions.Models;
+using Microsoft.AspNetCore.Mvc;
 
-namespace Discussions.Controllers
+namespace Discussions.Controllers;
+
+public class SignupController : Controller
 {
-    public class SignupController : Controller
+
+    private readonly ISignupRepository _signupRepository;
+
+    public SignupController(ISignupRepository signupRepository)
     {
+        _signupRepository = signupRepository;
+    }
 
-        private readonly ISignupRepository _signupRepository;
+    public IActionResult Index()
+    {
+        return View();
+    }
 
-        public SignupController(ISignupRepository signupRepository)
+    [HttpPost]
+    public async Task<IActionResult> Index(User user, string confirmPassword)
+    {
+        if (user.Password != confirmPassword)
         {
-            _signupRepository = signupRepository;
-        }
-
-        public IActionResult Index()
-        {
+            ViewBag.ErrorMessage = "Passwords do not match!";
             return View();
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Index(User user, string confirmPassword)
+        var response = await _signupRepository.CreateUser(user);
+
+        if (response != "OK" || !ModelState.IsValid)
         {
-            if (user.Password != confirmPassword)
-            {
-                ViewBag.ErrorMessage = "Passwords do not match!";
-                return View();
-            }
-
-            var response = await _signupRepository.CreateUser(user);
-
-            if (response != "OK" || !ModelState.IsValid)
-            {
-                ViewBag.ErrorMessage = response;
-                return View();
-            }
-
-            return RedirectToAction("Index", "Home");
+            ViewBag.ErrorMessage = response;
+            return View();
         }
+
+        return RedirectToAction("Index", "Home");
     }
 }
 

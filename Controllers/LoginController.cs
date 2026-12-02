@@ -1,47 +1,46 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Discussions.Models;
 using Discussions.DAL;
+using Discussions.Models;
+using Microsoft.AspNetCore.Mvc;
 
-namespace Discussions.Controllers
+namespace Discussions.Controllers;
+
+public class LoginController : Controller
 {
-    public class LoginController : Controller
+
+    private readonly ILoginRepository _loginRepository;
+
+    public LoginController(ILoginRepository loginRepository)
     {
+        _loginRepository = loginRepository;
+    }
 
-        private readonly ILoginRepository _loginRepository;
-
-        public LoginController(ILoginRepository loginRepository)
+    public IActionResult Index()
+    {
+        if (TempData.ContainsKey("ErrorMessage"))
         {
-            _loginRepository = loginRepository;
+            ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
         }
 
-        public IActionResult Index()
+        if (TempData.ContainsKey("SuccessMessage"))
         {
-            if (TempData.ContainsKey("ErrorMessage"))
-            {
-                ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
-            }
+            ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
+        }
 
-            if (TempData.ContainsKey("SuccessMessage"))
-            {
-                ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
-            }
+        return View();
+    }
 
+    [HttpPost]
+    public async Task<IActionResult> Index(User user)
+    {
+        var response = await _loginRepository.CheckUserCredentials(user);
+
+        if (response != "OK" || !ModelState.IsValid)
+        {
+            ViewBag.ErrorMessage = response;
             return View();
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Index(User user)
-        {
-            var response = await _loginRepository.CheckUserCredentials(user);
-
-            if (response != "OK" || !ModelState.IsValid)
-            {
-                ViewBag.ErrorMessage = response;
-                return View();
-            }
-
-            return RedirectToAction("Index", "Home");
-        }
+        return RedirectToAction("Index", "Home");
     }
 }
 

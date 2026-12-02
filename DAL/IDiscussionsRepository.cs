@@ -1,14 +1,13 @@
-﻿using Discussions.Models;
+using Discussions.Models;
 
-namespace Discussions.DAL
+namespace Discussions.DAL;
+
+public interface IDiscussionsRepository
 {
-	public interface IDiscussionsRepository
-	{
-        Task<IEnumerable<Discussion>?> FetchDiscussions();
-        Task<Discussion?> FetchDiscussion(string id);
-        Task<bool> CreateDiscussion(Discussion discussion, string sessionEmail);
-        Task<bool> Update(Discussion discussion);
-        Task<bool> DeleteDiscussion(string id);
-    }
+    Task<IEnumerable<Discussion>?> FetchDiscussions();
+    Task<Discussion?> FetchDiscussion(string id);
+    Task<bool> CreateDiscussion(Discussion discussion, string sessionEmail);
+    Task<bool> Update(Discussion discussion);
+    Task<bool> DeleteDiscussion(string id);
 }
 

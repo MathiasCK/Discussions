@@ -1,4 +1,4 @@
-﻿namespace Discussions.Models;
+namespace Discussions.Models;
 
 public class ErrorViewModel
 {

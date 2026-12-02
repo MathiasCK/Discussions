@@ -1,12 +1,11 @@
-﻿using Discussions.Models;
+using Discussions.Models;
 
-namespace Discussions.DAL
+namespace Discussions.DAL;
+
+public interface ISignupRepository
 {
-	public interface ISignupRepository
-	{
-        void CreateSession(User user);
-        Task<String> CreateUser(User user);
+    void CreateSession(User user);
+    Task<String> CreateUser(User user);
 
-    }
 }
 

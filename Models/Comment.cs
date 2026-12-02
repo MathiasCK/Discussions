@@ -1,26 +1,25 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
-namespace Discussions.Models
+namespace Discussions.Models;
+
+public class Comment
 {
-	public class Comment
-	{
-		public string ? Id { get; set; }
-		public string ? DiscussionId { get; set; }
-        [StringLength(100)]
-        public string ? Text { get; set; } = string.Empty;
-        public virtual User ? Author { get; set; }
-		public DateTime Created { get; set; }
+    public string? Id { get; set; }
+    public string? DiscussionId { get; set; }
+    [StringLength(100)]
+    public string? Text { get; set; } = string.Empty;
+    public virtual User? Author { get; set; }
+    public DateTime Created { get; set; }
 
-		public Comment() { }
+    public Comment() { }
 
-		public Comment(string id, string discussionId, string text, User author, DateTime created)
-		{
-			Id = id;
-			DiscussionId = discussionId;
-            Text = text;
-			Author = author;
-			Created = created;
-		}
+    public Comment(string id, string discussionId, string text, User author, DateTime created)
+    {
+        Id = id;
+        DiscussionId = discussionId;
+        Text = text;
+        Author = author;
+        Created = created;
     }
 }
 

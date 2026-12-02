@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Discussions.Models;
 using Discussions.DAL;
+using Discussions.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Discussions.Controllers;
 
@@ -49,7 +49,7 @@ public class DiscussionsController : Controller
             ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
         }
 
-        if(TempData.ContainsKey("ErrorMessage"))
+        if (TempData.ContainsKey("ErrorMessage"))
         {
             ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
         }

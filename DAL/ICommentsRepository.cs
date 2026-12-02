@@ -1,10 +1,9 @@
-﻿using Discussions.Models;
+using Discussions.Models;
 
-namespace Discussions.DAL
+namespace Discussions.DAL;
+
+public interface ICommentsRepository
 {
-    public interface ICommentsRepository
-    {
-        Task<bool> CreateComment(Comment comment);
-        Task<bool> DeleteComment(string id);
-    }
+    Task<bool> CreateComment(Comment comment);
+    Task<bool> DeleteComment(string id);
 }
