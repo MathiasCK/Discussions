@@ -35,7 +35,7 @@ public class SignupRepository : ISignupRepository
             await _db.SaveChangesAsync();
             _logger.LogInformation("Created user {UserId}", user.Id);
 
-            await CreateSession(user);
+            await SignIn(user);
 
             return "OK";
         }
@@ -46,7 +46,7 @@ public class SignupRepository : ISignupRepository
         }
     }
 
-    public async Task CreateSession(User user)
+    private async Task SignIn(User user)
     {
         try
         {

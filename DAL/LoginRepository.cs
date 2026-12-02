@@ -32,7 +32,7 @@ public class LoginRepository : ILoginRepository
 
             if (valid)
             {
-                await CreateSession(existingUser);
+                await SignIn(existingUser);
             }
 
             return valid ? "OK" : "Password is incorrect";
@@ -44,7 +44,7 @@ public class LoginRepository : ILoginRepository
         }
     }
 
-    public async Task CreateSession(User user)
+    private async Task SignIn(User user)
     {
         try
         {

@@ -17,7 +17,6 @@ public class LogoutController : Controller
     public async Task<IActionResult> Confirm()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        HttpContext.Session.Clear();
 
         TempData["SuccessMessage"] = "Logout successful";
         return RedirectToAction("Index", "Login");

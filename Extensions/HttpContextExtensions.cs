@@ -9,9 +9,6 @@ public static class HttpContextExtensions
 {
     public static async Task SignInUserAsync(this HttpContext httpContext, User user)
     {
-        httpContext.Session.SetString("UserId", user.Id);
-        httpContext.Session.SetString("UserEmail", user.Email);
-
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id),
