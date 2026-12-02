@@ -1,3 +1,4 @@
+using Discussions.Extensions;
 using Discussions.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,7 +35,8 @@ public class SignupRepository : ISignupRepository
             await _db.SaveChangesAsync();
             _logger.LogInformation("Created user {UserId}", user.Id);
 
-            CreateSession(user);
+            await CreateSession(user);
+
             return "OK";
         }
         catch (Exception e)
@@ -44,12 +46,19 @@ public class SignupRepository : ISignupRepository
         }
     }
 
-    public void CreateSession(User user)
+    public async Task CreateSession(User user)
     {
         try
         {
-            _httpContextAccessor.HttpContext?.Session.SetString("UserId", user.Id);
-            _httpContextAccessor.HttpContext?.Session.SetString("UserEmail", user.Email);
+            var httpContext = _httpContextAccessor.HttpContext;
+
+            if (httpContext is null)
+            {
+                return;
+            }
+
+            await httpContext.SignInUserAsync(user);
+
             _logger.LogInformation("Started session for {UserId}", user.Id);
         }
         catch (Exception e)
@@ -57,4 +66,5 @@ public class SignupRepository : ISignupRepository
             _logger.LogError(e, "Could not start session for {UserId}", user.Id);
         }
     }
+
 }

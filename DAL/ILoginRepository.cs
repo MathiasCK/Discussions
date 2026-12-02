@@ -4,8 +4,6 @@ namespace Discussions.DAL;
 
 public interface ILoginRepository
 {
-    Task<String> CheckUserCredentials(User user);
-    void CreateSession(User user);
-
+    Task<string> CheckUserCredentials(User user);
+    Task CreateSession(User user);
 }
-

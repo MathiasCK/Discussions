@@ -1,3 +1,4 @@
+using Discussions.Extensions;
 using Discussions.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,7 +32,7 @@ public class LoginRepository : ILoginRepository
 
             if (valid)
             {
-                CreateSession(existingUser);
+                await CreateSession(existingUser);
             }
 
             return valid ? "OK" : "Password is incorrect";
@@ -43,12 +44,19 @@ public class LoginRepository : ILoginRepository
         }
     }
 
-    public void CreateSession(User user)
+    public async Task CreateSession(User user)
     {
         try
         {
-            _httpContextAccessor.HttpContext?.Session.SetString("UserId", user.Id);
-            _httpContextAccessor.HttpContext?.Session.SetString("UserEmail", user.Email);
+            var httpContext = _httpContextAccessor.HttpContext;
+
+            if (httpContext is null)
+            {
+                return;
+            }
+
+            await httpContext.SignInUserAsync(user);
+
             _logger.LogInformation("Started session for {UserId}", user.Id);
         }
         catch (Exception e)
@@ -56,4 +64,5 @@ public class LoginRepository : ILoginRepository
             _logger.LogError(e, "Could not start session for {UserId}", user.Id);
         }
     }
+
 }
