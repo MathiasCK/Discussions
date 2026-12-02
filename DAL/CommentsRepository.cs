@@ -6,10 +6,10 @@ namespace Discussions.DAL
     public class CommentsRepository : ICommentsRepository
     {
         private readonly DB _db;
-        private readonly ILogger<DiscussionsRepository> _logger;
+        private readonly ILogger<CommentsRepository> _logger;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public CommentsRepository(IHttpContextAccessor httpContextAccessor, DB db, ILogger<DiscussionsRepository> logger)
+        public CommentsRepository(IHttpContextAccessor httpContextAccessor, DB db, ILogger<CommentsRepository> logger)
         {
             _httpContextAccessor = httpContextAccessor;
             _db = db;
@@ -26,21 +26,23 @@ namespace Discussions.DAL
 
                 if (existingUser == null)
                 {
-                    throw new Exception("[CommentsRepository]: Failed to set comment Author with id: " + userId);
+                    _logger.LogWarning("Could not set comment author: no user with id {UserId}", userId);
+                    return false;
                 }
 
                 comment.Author = existingUser;
 
                 _db.Comments.Add(comment);
                 await _db.SaveChangesAsync();
-                _logger.LogInformation("[CommentsRepository]: Successfully created comment: '{comment}'", comment);
+                _logger.LogInformation("Created comment {CommentId}", comment.Id);
                 return true;
             }
             catch (Exception e)
-            {
-                _logger.LogError("[DiscussionsRepository]: Could not create comment {comment} - {e}", comment, e.Message);
+             {
+                _logger.LogError(e, "Could not create comment {CommentId}", comment.Id);
                 return false;
             }
+
         }
 
         private async Task<Comment?> FetchComment(string id)
@@ -50,10 +52,11 @@ namespace Discussions.DAL
                 return await _db.Comments.FirstOrDefaultAsync(i => i.Id == id);
             }
             catch (Exception e)
-            {
-                _logger.LogError("[DiscussionsRepository]: Could not fetch comment with id: '{id}' - {e}", id, e.Message);
+ {
+                _logger.LogError(e, "Could not fetch comment {CommentId}", id);
                 return null;
             }
+
         }
 
         public async Task<bool> DeleteComment(string id)
@@ -69,14 +72,15 @@ namespace Discussions.DAL
 
                 _db.Comments.Remove(comment);
                 await _db.SaveChangesAsync();
-                _logger.LogInformation("[DiscussionsRepository]: Successfully deleted comment: '{comment}'", comment);
+                _logger.LogInformation("Deleted comment {CommentId}", id);
                 return true;
             }
             catch (Exception e)
             {
-                _logger.LogError("[DiscussionsRepository]: Could not delete comment with id: {id} - {e}", id, e.Message);
+                _logger.LogError(e, "Could not delete comment {CommentId}", id);
                 return false;
             }
+
         }
     }
 }
