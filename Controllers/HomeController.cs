@@ -1,10 +1,11 @@
 using System.Diagnostics;
 using Discussions.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Discussions.Controllers;
 
-[ServiceFilter(typeof(UserSessionFiler))]
+[Authorize]
 public class HomeController : Controller
 {
 

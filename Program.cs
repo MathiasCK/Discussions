@@ -1,4 +1,3 @@
-using Discussions.Controllers;
 using Discussions.DAL;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +8,6 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddScoped<UserSessionFiler>();
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<ISignupRepository, SignupRepository>();
 builder.Services.AddScoped<IDiscussionsRepository, DiscussionsRepository>();

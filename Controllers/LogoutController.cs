@@ -1,8 +1,11 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Discussions.Controllers;
 
-[ServiceFilter(typeof(UserSessionFiler))]
+[Authorize]
 public class LogoutController : Controller
 {
     public IActionResult Index()
@@ -11,14 +14,12 @@ public class LogoutController : Controller
     }
 
     [HttpPost]
-    public IActionResult Confirm()
+    public async Task<IActionResult> Confirm()
     {
-
-        HttpContext.Session.Remove("UserId");
-        HttpContext.Session.Remove("UserEmail");
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        HttpContext.Session.Clear();
 
         TempData["SuccessMessage"] = "Logout successful";
         return RedirectToAction("Index", "Login");
     }
 }
-

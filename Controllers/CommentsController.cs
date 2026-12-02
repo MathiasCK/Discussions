@@ -1,10 +1,11 @@
 using Discussions.DAL;
 using Discussions.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Discussions.Controllers;
 
-[ServiceFilter(typeof(UserSessionFiler))]
+[Authorize]
 public class CommentsController : Controller
 {
     private readonly ICommentsRepository _commentsRepository;

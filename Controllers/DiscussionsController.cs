@@ -1,19 +1,19 @@
 using Discussions.DAL;
 using Discussions.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace Discussions.Controllers;
 
-[ServiceFilter(typeof(UserSessionFiler))]
+[Authorize]
 public class DiscussionsController : Controller
 {
     private readonly IDiscussionsRepository _discussionsRepository;
-    private readonly ILogger<DiscussionsRepository> _logger;
 
     public DiscussionsController(IDiscussionsRepository discussionsRepository, ILogger<DiscussionsRepository> logger)
     {
         _discussionsRepository = discussionsRepository;
-        _logger = logger;
     }
 
     public async Task<IActionResult> Index()
@@ -77,17 +77,10 @@ public class DiscussionsController : Controller
     public async Task<IActionResult> Create(Discussion discussion)
     {
 
-        var sessionId = HttpContext.Session.GetString("UserId");
-        var sessionEmail = HttpContext.Session.GetString("UserEmail");
+        var userEmail = User.Identity?.Name;
 
-        if (sessionId == null || sessionEmail == null)
+        if (userEmail is null)
         {
-            var msg = "Could not create discussion: Session expired";
-            _logger.LogError(msg);
-            HttpContext.Session.Remove("UserId");
-            HttpContext.Session.Remove("UserEmail");
-
-            TempData["ErrorMessage"] = msg;
             return RedirectToAction("Index", "Login");
         }
 
@@ -100,7 +93,7 @@ public class DiscussionsController : Controller
             Updated = DateTime.Now,
         };
 
-        bool created = await _discussionsRepository.CreateDiscussion(newDiscussion, sessionEmail);
+        bool created = await _discussionsRepository.CreateDiscussion(newDiscussion, userEmail);
 
         if (!created)
         {
