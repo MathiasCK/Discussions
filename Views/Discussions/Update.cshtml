@@ -1,25 +1,35 @@
 ﻿@model Discussion
+@{
+    ViewData["Title"] = $"Edit {Model.Topic}";
+}
 
-<h4>Update discussion: "@Model.Topic"</h4>
+<a class="meta mb-6 inline-flex items-center gap-1.5 hover:text-neutral-900 dark:hover:text-neutral-100" asp-controller="Discussions" asp-action="Details" asp-route-id="@Model.Id">
+    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5M12 19l-7-7 7-7" />
+    </svg>
+    Back to discussion
+</a>
 
-<form asp-action="UpdateConfirmed" asp-route-id="@Model?.Id" method="post">
-    <div class="form-group">
-        <label asp-for="Topic"></label><span class="text-danger">*</span>
-        <input asp-for="Topic" class="form-control" />
-        <span asp-validation-for="Topic" class="text-danger"></span>
+<h1 class="text-2xl font-semibold tracking-tight">Edit discussion</h1>
+
+<form class="card mt-6 p-6" asp-action="UpdateConfirmed" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Created" />
+
+    <div>
+        <label class="form-label" asp-for="Topic">Topic</label>
+        <input class="form-input" asp-for="Topic" maxlength="50" required autofocus />
+        <span class="field-error" asp-validation-for="Topic"></span>
     </div>
-    <div class="form-group">
-        <label asp-for="Body"></label><span class="text-danger">*</span>
-        <input asp-for="Body" class="form-control" />
-        <span asp-validation-for="Body" class="text-danger"></span>
+
+    <div class="mt-5">
+        <label class="form-label" asp-for="Body">Body</label>
+        <textarea class="form-input resize-y" asp-for="Body" rows="5" maxlength="100" required></textarea>
+        <span class="field-error" asp-validation-for="Body"></span>
     </div>
-    <div class="form-group" style="display: none">
-        <label asp-for="Created"></label><span class="text-danger">*</span>
-        <input asp-for="Created" class="form-control" />
-        <span asp-validation-for="Created" class="text-danger"></span>
-    </div>
-    <div class="mt-2">
-        <button type="submit" class="btn btn-warning">Update</button>
-        <a asp-controller="Discussions" asp-action="Details" asp-route-id="@Model?.Id" class="btn btn-primary">Back to Discussion</a>
+
+    <div class="mt-6 flex items-center justify-end gap-3">
+        <a class="btn-secondary" asp-controller="Discussions" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        <button type="submit" class="btn">Save changes</button>
     </div>
 </form>
