@@ -1,4 +1,3 @@
-using Discussions.Controllers;
 using Discussions.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,17 +6,17 @@ namespace Discussions.DAL;
 public class SignupRepository : ISignupRepository
 {
     private readonly IHttpContextAccessor _httpContextAccessor;
-    private readonly ILogger<SignupController> _logger;
+    private readonly ILogger<SignupRepository> _logger;
     private readonly DB _db;
 
-    public SignupRepository(IHttpContextAccessor httpContextAccessor, ILogger<SignupController> logger, DB db)
+    public SignupRepository(IHttpContextAccessor httpContextAccessor, ILogger<SignupRepository> logger, DB db)
     {
         _httpContextAccessor = httpContextAccessor;
         _logger = logger;
         _db = db;
     }
 
-    public async Task<String> CreateUser(User user)
+    public async Task<string> CreateUser(User user)
     {
         try
         {
@@ -33,14 +32,14 @@ public class SignupRepository : ISignupRepository
 
             _db.Users.Add(user);
             await _db.SaveChangesAsync();
-            _logger.LogInformation("[SignupRepository]: Successfully created user: '{email}'", user.Email);
+            _logger.LogInformation("Created user {UserId}", user.Id);
 
             CreateSession(user);
             return "OK";
         }
         catch (Exception e)
         {
-            _logger.LogError("[SignupRepository]: There was an error creating user with email '{email}' : {e}", user.Email, e.Message);
+            _logger.LogError(e, "Could not create user for {Email}", user.Email);
             return "There was an error creating user, please try again later";
         }
     }
@@ -51,11 +50,11 @@ public class SignupRepository : ISignupRepository
         {
             _httpContextAccessor.HttpContext?.Session.SetString("UserId", user.Id);
             _httpContextAccessor.HttpContext?.Session.SetString("UserEmail", user.Email);
-            _logger.LogInformation("[SignupRepository]: Sucsessfully set Session value 'UserEmail' to: {userEmail} and value 'UserId' to: {userId}", user.Email, user.Id);
+            _logger.LogInformation("Started session for {UserId}", user.Id);
         }
         catch (Exception e)
         {
-            _logger.LogError("[SignupRepository]: There was an error setting Session value UserEmail: {e}", e.Message);
+            _logger.LogError(e, "Could not start session for {UserId}", user.Id);
         }
     }
 }
