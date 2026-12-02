@@ -1,7 +1,7 @@
 ﻿@{
     ViewData["Title"] = "Home";
 
-    var userEmail = Context.Session.GetString("UserEmail") ?? "";
+    var userEmail = User.Identity?.Name ?? "";
     var initial = string.IsNullOrEmpty(userEmail) ? "?" : userEmail[..1];
 }
 

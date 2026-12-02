@@ -1,5 +1,7 @@
 using Discussions.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+
 
 namespace Discussions.DAL;
 
@@ -20,7 +22,7 @@ public class CommentsRepository : ICommentsRepository
     {
         try
         {
-            var userId = _httpContextAccessor.HttpContext?.Session.GetString("UserId");
+            var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             var existingUser = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
 

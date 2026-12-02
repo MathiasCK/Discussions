@@ -1,7 +1,7 @@
 @model Comment
 @{
-    var sessionId = Context.Session.GetString("UserId");
-    var isAuthor = sessionId is not null && sessionId == Model.Author?.Id;
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isAuthor = userId is not null && userId == Model.Author?.Id;
     var authorEmail = Model.Author?.Email ?? "unknown";
 }
 
