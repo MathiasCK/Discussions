@@ -9,7 +9,6 @@ builder.Services.AddSession();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<UserSessionFiler>();
-builder.Services.AddScoped<IHomeRepository, HomeRepository>();
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<ISignupRepository, SignupRepository>();
 builder.Services.AddScoped<IDiscussionsRepository, DiscussionsRepository>();
