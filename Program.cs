@@ -1,6 +1,7 @@
 using Discussions.Controllers;
 using Discussions.DAL;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,17 @@ builder.Services.AddScoped<ICommentsRepository, CommentsRepository>();
 
 builder.Services.AddDbContext<DB>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DbConnection")));
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+{
+    options.LoginPath = "/Login";
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+    options.SlidingExpiration = true;
+    options.Cookie.Name = "Discussions.Auth";
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+         ? CookieSecurePolicy.SameAsRequest
+         : CookieSecurePolicy.Always;
+});
 
 var app = builder.Build();
 
@@ -34,6 +46,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseSession();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
