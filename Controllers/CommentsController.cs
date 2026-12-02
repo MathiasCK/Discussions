@@ -14,18 +14,6 @@ namespace Discussions.Controllers
             _commentsRepository = commentsRepository;
         }
 
-        public async Task<IActionResult> Create(string discussionId)
-        {
-            var discussion = await _commentsRepository.FetchDiscussion(discussionId);
-
-            if (discussion == null)
-            {
-                TempData["ErrorMessage"] = "Discussion could not be fetched";
-                return RedirectToAction("Details", "Discussions", new { id = discussionId });
-            }
-            return View(discussion);
-        }
-
         [HttpPost]
         public async Task<IActionResult> CreateComment(string comment, string discussionId)
         {
@@ -57,18 +45,6 @@ namespace Discussions.Controllers
 
             TempData["SuccessMessage"] = "Comment created";
             return RedirectToAction("Details", "Discussions", new { id = discussionId });
-        }
-
-        public async Task<IActionResult> Delete(string commentId)
-        {
-            var comment = await _commentsRepository.FetchComment(commentId);
-
-            if (comment == null)
-            {
-                TempData["ErrorMessage"] = "Comment could not be fetched";
-                return RedirectToAction("Index", "Discussions");
-            }
-            return View(comment);
         }
 
         [HttpPost]

@@ -43,20 +43,7 @@ namespace Discussions.DAL
             }
         }
 
-        public async Task<Discussion?> FetchDiscussion(string id)
-        {
-            try
-            {
-                return await _db.Discussions.FirstOrDefaultAsync(i => i.Id == id);
-            }
-            catch (Exception e)
-            {
-                _logger.LogError("[DiscussionsRepository]: Could not fetch discusstion with id: '{id}' - {e}", id, e.Message);
-                return null;
-            }
-        }
-
-        public async Task<Comment?> FetchComment(string id)
+        private async Task<Comment?> FetchComment(string id)
         {
             try
             {
