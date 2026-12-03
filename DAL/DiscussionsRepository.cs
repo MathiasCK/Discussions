@@ -14,6 +14,7 @@ public class DiscussionsRepository : IDiscussionsRepository
         _logger = logger;
     }
 
+
     public async Task<IEnumerable<Discussion>?> FetchDiscussions()
     {
         try
@@ -22,7 +23,7 @@ public class DiscussionsRepository : IDiscussionsRepository
         }
         catch (Exception e)
         {
-            _logger.LogError("[DiscussionsRepository]: Failed to fetch all discussions: {e}", e.Message); ;
+            _logger.LogError(e, "Could not fetch discussions");
             return null;
         }
     }
@@ -35,26 +36,33 @@ public class DiscussionsRepository : IDiscussionsRepository
         }
         catch (Exception e)
         {
-            _logger.LogError("[DiscussionsRepository]: Could not fetch discusstion with id: '{id}' - {e}", id, e.Message);
+            _logger.LogError(e, "Could not fetch discussion {DiscussionId}", id);
             return null;
         }
     }
 
-    public async Task<bool> CreateDiscussion(Discussion discussion, string sessionEmail)
+    public async Task<bool> CreateDiscussion(Discussion discussion, string authorEmail)
     {
         try
         {
-            var existingUser = await _db.Users.FirstOrDefaultAsync(u => u.Email == sessionEmail) ?? throw new Exception("[DiscussionsRepository]: Failed to create discussion Author with email: " + sessionEmail);
-            discussion.Author = existingUser;
+            var author = await _db.Users.FirstOrDefaultAsync(u => u.Email == authorEmail);
+
+            if (author is null)
+            {
+                _logger.LogWarning("Could not create discussion: no user with email {Email}", authorEmail);
+                return false;
+            }
+
+            discussion.Author = author;
 
             _db.Discussions.Add(discussion);
             await _db.SaveChangesAsync();
-            _logger.LogInformation("[DiscussionsRepository]: Successfully created discussion: '{discussion}'", discussion);
+            _logger.LogInformation("Created discussion {DiscussionId}", discussion.Id);
             return true;
         }
         catch (Exception e)
         {
-            _logger.LogError("[DiscussionsRepository]: Could not create discussion {discussion} - {e}", discussion, e.Message);
+            _logger.LogError(e, "Could not create discussion for {Email}", authorEmail);
             return false;
         }
     }
@@ -67,12 +75,12 @@ public class DiscussionsRepository : IDiscussionsRepository
 
             _db.Discussions.Update(discussion);
             await _db.SaveChangesAsync();
-            _logger.LogInformation("[DiscussionsRepository]: Successfully updated discussion: '{discussion}'", discussion);
+            _logger.LogInformation("Updated discussion {DiscussionId}", discussion.Id);
             return true;
         }
         catch (Exception e)
         {
-            _logger.LogError("[DiscussionsRepository]: Could not update discussion {discussion} - {e}", discussion, e.Message);
+            _logger.LogError(e, "Could not update discussion {DiscussionId}", discussion.Id);
             return false;
         }
     }
@@ -88,32 +96,19 @@ public class DiscussionsRepository : IDiscussionsRepository
                 return false;
             }
 
-            DeleteDiscussionComments(id);
+            var comments = await _db.Comments.Where(c => c.DiscussionId == id).ToListAsync();
 
+            _db.Comments.RemoveRange(comments);
             _db.Discussions.Remove(discussion);
             await _db.SaveChangesAsync();
-            _logger.LogInformation("[DiscussionsRepository]: Successfully deleted discussion: '{discussion}'", discussion);
+
+            _logger.LogInformation("Deleted discussion {DiscussionId} and {CommentCount} comments", id, comments.Count);
             return true;
         }
         catch (Exception e)
         {
-            _logger.LogError("[DiscussionsRepository]: Could not delete discussion with id: {id} - {e}", id, e.Message);
+            _logger.LogError(e, "Could not delete discussion {DiscussionId}", id);
             return false;
-        }
-    }
-
-    public async void DeleteDiscussionComments(string id)
-    {
-        try
-        {
-            var discussionComments = await _db.Comments.Where(cmt => cmt.DiscussionId == id).ToListAsync();
-            _db.Comments.RemoveRange(discussionComments);
-            _logger.LogInformation("[DiscussionsRepository]: Successfully deleted comments for discussion: '{discussion}'", id);
-        }
-        catch (Exception e)
-        {
-
-            throw new Exception("[DiscussionsRepository]: Could not delete comments for discussion with id: " + id + " - " + e.Message);
         }
     }
 
