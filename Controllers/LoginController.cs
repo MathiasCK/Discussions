@@ -30,7 +30,7 @@ public class LoginController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Index(User user)
+    public async Task<IActionResult> Index(User user, string? returnUrl)
     {
         var response = await _loginRepository.CheckUserCredentials(user);
 
@@ -38,6 +38,11 @@ public class LoginController : Controller
         {
             ViewBag.ErrorMessage = response;
             return View();
+        }
+
+        if (Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl);
         }
 
         return RedirectToAction("Index", "Home");

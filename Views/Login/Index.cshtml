@@ -1,43 +1,36 @@
 ﻿@{
-    var errorMessage = ViewBag.ErrorMessage as string;
-    var successMessage = ViewBag.SuccessMessage as string;
+    ViewData["Title"] = "Sign in";
+
+    var returnUrl = Context.Request.Query["ReturnUrl"].ToString();
 }
 
-@if (!string.IsNullOrEmpty(errorMessage))
-{
-    <div id="errorMessage" class="alert alert-danger">
-        @errorMessage
+<div class="mx-auto max-w-sm">
+    <div class="mb-8 text-center">
+        <h1 class="text-2xl font-semibold tracking-tight">Welcome back</h1>
+        <p class="meta mt-2">Sign in to join the conversation.</p>
     </div>
-}
 
-@if (!string.IsNullOrEmpty(successMessage))
-{
-    <div id="successMessage" class="alert alert-success">
-        @successMessage
-    </div>
-}
+    <form class="card p-6" method="post">
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
 
-<section class="container py-5 h-100">
-    <article class="row d-flex justify-content-center align-items-center h-100">
-        <div class="col-12 col-md-8 col-lg-6 col-xl-5">
-            <div class="card shadow-2-strong" style="border-radius: 1rem;">
-                <form method="post" class="card-body p-5 text-center">
-                    <h3 class="mb-5">Sign in</h3>
-                    <div class="form-outline mb-4">
-                        <label for="Email">Email</label>
-                        <input type="email" class="form-control" id="Email" name="Email" required>
-                    </div>
-                    <div class="form-outline mb-4">
-                        <label for="Password">Password</label>
-                        <input type="password" class="form-control" id="Password" name="Password" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-lg btn-block">Login</button>
-                </form>
-            </div>
-            <center><span>Are you new here?<a asp-controller="Signup" asp-action="Index" class="btn btn-link">Sign up</a></span></center>
+        <div>
+            <label class="form-label" for="Email">Email</label>
+            <input class="form-input" type="email" id="Email" name="Email"
+                   required autofocus autocomplete="email" placeholder="you@example.com" />
         </div>
-    </article>
-</section>
 
-<script>setTimeout(() => document.getElementById("errorMessage").style.display = "none", 3000);</script>
-<script>setTimeout(() => document.getElementById("successMessage").style.display = "none", 3000);</script>
+        <div class="mt-5">
+            <label class="form-label" for="Password">Password</label>
+            <input class="form-input" type="password" id="Password" name="Password"
+                   required autocomplete="current-password" />
+        </div>
+
+        <button type="submit" class="btn mt-6 w-full">Sign in</button>
+    </form>
+
+    <p class="meta mt-6 text-center">
+        New here?
+        <a class="font-medium text-neutral-900 underline underline-offset-4 hover:text-neutral-600 dark:text-neutral-100 dark:hover:text-neutral-400"
+           asp-controller="Signup" asp-action="Index">Create an account</a>
+    </p>
+</div>
