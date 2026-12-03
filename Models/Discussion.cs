@@ -10,10 +10,10 @@ public class Discussion
     public string Topic { get; set; } = string.Empty;
     [StringLength(100)]
     public string Body { get; set; } = string.Empty;
-    public virtual User? Author { get; set; }
+    public User? Author { get; set; }
     public DateTime? Created { get; set; }
     public DateTime? Updated { get; set; }
-    public virtual List<Comment> Comments { get; set; } = new List<Comment>();
+    public List<Comment> Comments { get; set; } = new List<Comment>();
 
     public Discussion() { }
 

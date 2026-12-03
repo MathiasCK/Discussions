@@ -19,7 +19,10 @@ public class DiscussionsRepository : IDiscussionsRepository
     {
         try
         {
-            return await _db.Discussions.ToListAsync();
+            return await _db.Discussions
+                .Include(d => d.Author)
+                .Include(d => d.Comments)
+                .ToListAsync();
         }
         catch (Exception e)
         {
@@ -32,7 +35,11 @@ public class DiscussionsRepository : IDiscussionsRepository
     {
         try
         {
-            return await _db.Discussions.FirstOrDefaultAsync(i => i.Id == id);
+            return await _db.Discussions
+                .Include(d => d.Author)
+                .Include(d => d.Comments)
+                .ThenInclude(c => c.Author)
+                .FirstOrDefaultAsync(i => i.Id == id);
         }
         catch (Exception e)
         {
