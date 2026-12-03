@@ -8,6 +8,10 @@
 
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" PrivateAssets="all">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="11.0.0" />
   </ItemGroup>
@@ -17,27 +21,19 @@
     <TailwindInput Include="Views/**/*.cshtml" />
   </ItemGroup>
 
-  <Target Name="TailwindInstall" BeforeTargets="TailwindBuild"
-          Condition="!Exists('$(MSBuildProjectDirectory)/node_modules')">
+  <Target Name="TailwindInstall" BeforeTargets="TailwindBuild" Condition="!Exists('$(MSBuildProjectDirectory)/node_modules')">
     <Exec Command="bun install --frozen-lockfile" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>
 
-  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild"
-          Inputs="@(TailwindInput)"
-          Outputs="$(MSBuildProjectDirectory)/wwwroot/css/app.css">
+  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild" Inputs="@(TailwindInput)" Outputs="$(MSBuildProjectDirectory)/wwwroot/css/app.css">
     <Exec Command="bun run css:build" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>
 
-  <Target Name="CopyHtmx" BeforeTargets="BeforeBuild"
-          Inputs="$(MSBuildProjectDirectory)/node_modules/htmx.org/dist/htmx.min.js"
-          Outputs="$(MSBuildProjectDirectory)/wwwroot/js/htmx.min.js">
-    <Copy SourceFiles="$(MSBuildProjectDirectory)/node_modules/htmx.org/dist/htmx.min.js"
-          DestinationFolder="$(MSBuildProjectDirectory)/wwwroot/js" />
+  <Target Name="CopyHtmx" BeforeTargets="BeforeBuild" Inputs="$(MSBuildProjectDirectory)/node_modules/htmx.org/dist/htmx.min.js" Outputs="$(MSBuildProjectDirectory)/wwwroot/js/htmx.min.js">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/node_modules/htmx.org/dist/htmx.min.js" DestinationFolder="$(MSBuildProjectDirectory)/wwwroot/js" />
   </Target>
 
-    <Target Name="BuildAppScript" BeforeTargets="BeforeBuild"
-          Inputs="$(MSBuildProjectDirectory)/Scripts/app.ts"
-          Outputs="$(MSBuildProjectDirectory)/wwwroot/js/app.js">
+    <Target Name="BuildAppScript" BeforeTargets="BeforeBuild" Inputs="$(MSBuildProjectDirectory)/Scripts/app.ts" Outputs="$(MSBuildProjectDirectory)/wwwroot/js/app.js">
     <Exec Command="bun run js:build" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>
 

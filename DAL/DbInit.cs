@@ -1,4 +1,5 @@
 using Discussions.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Discussions.DAL;
 
@@ -9,8 +10,13 @@ public class DbInit
         using var serviceScope = app.ApplicationServices.CreateAsyncScope();
         var context = serviceScope.ServiceProvider.GetRequiredService<DB>();
 
-        context.Database.EnsureDeleted();
-        context.Database.EnsureCreated();
+        context.Database.Migrate();
+
+        if (context.Users.Any())
+        {
+            return;
+        }
+
 
         var now = DateTime.Now;
 

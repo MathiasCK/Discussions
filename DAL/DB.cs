@@ -7,7 +7,6 @@ public class DB : DbContext
 {
     public DB(DbContextOptions<DB> options) : base(options)
     {
-        Database.EnsureCreated();
     }
 
     public DbSet<Discussion> Discussions { get; set; }

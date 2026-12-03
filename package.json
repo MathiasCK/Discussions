@@ -12,7 +12,7 @@
 		"typecheck": "tsc --noEmit",
 		"dev": "concurrently -n css,ts,net -c cyan,yellow,magenta \"bun run css:dev\" \"bun run js:dev\" \"bun run dev:net\"",
 		"dev:net": "dotnet watch run",
-		"dev:kill": "pkill -f 'dotnet-watch.dll'; pkill -f 'bin/Debug/net11.0/Discussions'; true",
+		"dev:kill": "pkill -f 'node_modules/.bin/concurrently'; pkill -f dotnet-watch.dll; pkill -f 'bin/Debug/net11.0/Discussions'; pkill -f 'node_modules/.bin/tailwindcss'; true",
 		"build": "dotnet build",
 		"db:reset": "rm -f DiscussionDatabase.db DiscussionDatabase.db-shm DiscussionDatabase.db-wal",
 		"certs:trust": "dotnet dev-certs https --trust",
