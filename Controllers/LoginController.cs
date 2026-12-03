@@ -1,6 +1,8 @@
 using Discussions.DAL;
-using Discussions.Models;
+using Discussions.Extensions;
+using Discussions.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+
 
 namespace Discussions.Controllers;
 
@@ -14,35 +16,35 @@ public class LoginController : Controller
         _loginRepository = loginRepository;
     }
 
-    public IActionResult Index()
+    public IActionResult Index(string? returnUrl)
     {
-        if (TempData.ContainsKey("ErrorMessage"))
-        {
-            ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
-        }
+        ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
+        ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
 
-        if (TempData.ContainsKey("SuccessMessage"))
-        {
-            ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
-        }
-
-        return View();
+        return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
 
     [HttpPost]
-    public async Task<IActionResult> Index(User user, string? returnUrl)
+    public async Task<IActionResult> Index(LoginViewModel form)
     {
-        var response = await _loginRepository.CheckUserCredentials(user);
-
-        if (response != "OK" || !ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            ViewBag.ErrorMessage = response;
-            return View();
+            return View(form);
         }
 
-        if (Url.IsLocalUrl(returnUrl))
+        var user = await _loginRepository.FindByCredentials(form.Email, form.Password);
+
+        if (user is null)
         {
-            return Redirect(returnUrl);
+            ModelState.AddModelError(string.Empty, "Incorrect email or password.");
+            return View(form);
+        }
+
+        await HttpContext.SignInUserAsync(user);
+
+        if (Url.IsLocalUrl(form.ReturnUrl))
+        {
+            return Redirect(form.ReturnUrl);
         }
 
         return RedirectToAction("Index", "Home");

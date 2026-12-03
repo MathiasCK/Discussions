@@ -4,5 +4,5 @@ namespace Discussions.DAL;
 
 public interface ILoginRepository
 {
-    Task<string> CheckUserCredentials(User user);
+    Task<User?> FindByCredentials(string email, string password);
 }

@@ -1,7 +1,6 @@
-﻿@{
+﻿@model LoginViewModel
+@{
     ViewData["Title"] = "Sign in";
-
-    var returnUrl = Context.Request.Query["ReturnUrl"].ToString();
 }
 
 <div class="mx-auto max-w-sm">
@@ -11,18 +10,21 @@
     </div>
 
     <form class="card p-6" method="post">
-        <input type="hidden" name="returnUrl" value="@returnUrl" />
+        <input type="hidden" asp-for="ReturnUrl" />
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-error mb-5"></div>
 
         <div>
-            <label class="form-label" for="Email">Email</label>
-            <input class="form-input" type="email" id="Email" name="Email"
-                   required autofocus autocomplete="email" placeholder="you@example.com" />
+            <label class="form-label" asp-for="Email">Email</label>
+            <input class="form-input" asp-for="Email" required autofocus
+                   autocomplete="email" placeholder="you@example.com" />
+            <span class="field-error" asp-validation-for="Email"></span>
         </div>
 
         <div class="mt-5">
-            <label class="form-label" for="Password">Password</label>
-            <input class="form-input" type="password" id="Password" name="Password"
-                   required autocomplete="current-password" />
+            <label class="form-label" asp-for="Password">Password</label>
+            <input class="form-input" asp-for="Password" required autocomplete="current-password" />
+            <span class="field-error" asp-validation-for="Password"></span>
         </div>
 
         <button type="submit" class="btn mt-6 w-full">Sign in</button>

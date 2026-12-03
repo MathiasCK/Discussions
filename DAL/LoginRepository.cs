@@ -1,4 +1,3 @@
-using Discussions.Extensions;
 using Discussions.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,62 +5,32 @@ namespace Discussions.DAL;
 
 public class LoginRepository : ILoginRepository
 {
-    private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILogger<LoginRepository> _logger;
     private readonly DB _db;
 
-    public LoginRepository(IHttpContextAccessor httpContextAccessor, ILogger<LoginRepository> logger, DB db)
+    public LoginRepository(ILogger<LoginRepository> logger, DB db)
     {
-        _httpContextAccessor = httpContextAccessor;
         _logger = logger;
         _db = db;
     }
 
-    public async Task<string> CheckUserCredentials(User user)
+    public async Task<User?> FindByCredentials(string email, string password)
     {
         try
         {
-            var existingUser = await _db.Users.FirstOrDefaultAsync(u => u.Email == user.Email);
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
 
-            if (existingUser == null)
+            if (user is null)
             {
-                return "No user found with email " + user.Email;
+                return null;
             }
 
-            var valid = BCrypt.Net.BCrypt.Verify(user.Password, existingUser.Password);
-
-            if (valid)
-            {
-                await SignIn(existingUser);
-            }
-
-            return valid ? "OK" : "Password is incorrect";
+            return BCrypt.Net.BCrypt.Verify(password, user.Password) ? user : null;
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Could not verify credentials for {Email}", user.Email);
-            return "There was an error logging in user, please try again later";
-        }
-    }
-
-    private async Task SignIn(User user)
-    {
-        try
-        {
-            var httpContext = _httpContextAccessor.HttpContext;
-
-            if (httpContext is null)
-            {
-                return;
-            }
-
-            await httpContext.SignInUserAsync(user);
-
-            _logger.LogInformation("Started session for {UserId}", user.Id);
-        }
-        catch (Exception e)
-        {
-            _logger.LogError(e, "Could not start session for {UserId}", user.Id);
+            _logger.LogError(e, "Could not verify credentials for {Email}", email);
+            return null;
         }
     }
 
