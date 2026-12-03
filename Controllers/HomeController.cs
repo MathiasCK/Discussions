@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Discussions.Models;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Discussions.Controllers;
 

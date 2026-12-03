@@ -21,9 +21,18 @@
             <a class="text-sm font-bold tracking-tight" asp-controller="Home" asp-action="Index">Discussions</a>
 
             <div class="flex items-center gap-1">
-                <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
-                <a class="nav-link" asp-controller="Discussions" asp-action="Index">Discussions</a>
-                <a class="nav-link" asp-controller="Logout" asp-action="Index">Logout</a>
+                   @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                        <a class="nav-link" asp-controller="Discussions" asp-action="Index">Discussions</a>
+                        <a class="nav-link" asp-controller="Logout" asp-action="Index">Logout</a>
+                    }
+                    else
+                    {
+                        <a class="nav-link" asp-controller="Login" asp-action="Index">Sign in</a>
+                        <a class="nav-link" asp-controller="Signup" asp-action="Index">Sign up</a>
+                    }
+
 
                 <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">
                     <svg class="size-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

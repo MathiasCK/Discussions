@@ -1,6 +1,6 @@
+using System.Security.Claims;
 using Discussions.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 
 
 namespace Discussions.DAL;
