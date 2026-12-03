@@ -1,4 +1,3 @@
-using Discussions.Extensions;
 using Discussions.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,65 +5,44 @@ namespace Discussions.DAL;
 
 public class SignupRepository : ISignupRepository
 {
-    private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILogger<SignupRepository> _logger;
     private readonly DB _db;
 
-    public SignupRepository(IHttpContextAccessor httpContextAccessor, ILogger<SignupRepository> logger, DB db)
+    public SignupRepository(ILogger<SignupRepository> logger, DB db)
     {
-        _httpContextAccessor = httpContextAccessor;
         _logger = logger;
         _db = db;
     }
 
-    public async Task<string> CreateUser(User user)
+    public async Task<bool> EmailExists(string email)
+    {
+        return await _db.Users.AnyAsync(u => u.Email == email);
+    }
+
+    public async Task<User?> CreateUser(string email, string password)
     {
         try
         {
-            var userExists = await _db.Users.FirstOrDefaultAsync(u => u.Email == user.Email);
-
-            if (userExists != null)
+            var user = new User
             {
-                return "User with email " + user.Email + " already exists";
-            }
-
-            user.Id = Guid.NewGuid().ToString();
-            user.Password = BCrypt.Net.BCrypt.HashPassword(user.Password);
+                Id = Guid.NewGuid().ToString(),
+                Email = email,
+                Password = BCrypt.Net.BCrypt.HashPassword(password)
+            };
 
             _db.Users.Add(user);
             await _db.SaveChangesAsync();
+
             _logger.LogInformation("Created user {UserId}", user.Id);
 
-            await SignIn(user);
-
-            return "OK";
+            return user;
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Could not create user for {Email}", user.Email);
-            return "There was an error creating user, please try again later";
+            _logger.LogError(e, "Could not create user for {Email}", email);
+            return null;
         }
-    }
 
-    private async Task SignIn(User user)
-    {
-        try
-        {
-            var httpContext = _httpContextAccessor.HttpContext;
-
-            if (httpContext is null)
-            {
-                return;
-            }
-
-            await httpContext.SignInUserAsync(user);
-
-            _logger.LogInformation("Started session for {UserId}", user.Id);
-        }
-        catch (Exception e)
-        {
-            _logger.LogError(e, "Could not start session for {UserId}", user.Id);
-        }
     }
 
 }

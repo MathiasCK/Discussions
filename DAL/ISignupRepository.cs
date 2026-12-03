@@ -4,5 +4,6 @@ namespace Discussions.DAL;
 
 public interface ISignupRepository
 {
-    Task<string> CreateUser(User user);
+    Task<bool> EmailExists(string email);
+    Task<User?> CreateUser(string email, string password);
 }

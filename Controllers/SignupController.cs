@@ -1,12 +1,12 @@
 using Discussions.DAL;
-using Discussions.Models;
+using Discussions.Extensions;
+using Discussions.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Discussions.Controllers;
 
 public class SignupController : Controller
 {
-
     private readonly ISignupRepository _signupRepository;
 
     public SignupController(ISignupRepository signupRepository)
@@ -16,27 +16,33 @@ public class SignupController : Controller
 
     public IActionResult Index()
     {
-        return View();
+        return View(new SignupViewModel());
     }
 
     [HttpPost]
-    public async Task<IActionResult> Index(User user, string confirmPassword)
+    public async Task<IActionResult> Index(SignupViewModel form)
     {
-        if (user.Password != confirmPassword)
+        if (!ModelState.IsValid)
         {
-            ViewBag.ErrorMessage = "Passwords do not match!";
-            return View();
+            return View(form);
         }
 
-        var response = await _signupRepository.CreateUser(user);
-
-        if (response != "OK" || !ModelState.IsValid)
+        if (await _signupRepository.EmailExists(form.Email))
         {
-            ViewBag.ErrorMessage = response;
-            return View();
+            ModelState.AddModelError(nameof(form.Email), "That email is already registered.");
+            return View(form);
         }
+
+        var user = await _signupRepository.CreateUser(form.Email, form.Password);
+
+        if (user is null)
+        {
+            ModelState.AddModelError(string.Empty, "Something went wrong creating your account. Please try again.");
+            return View(form);
+        }
+
+        await HttpContext.SignInUserAsync(user);
 
         return RedirectToAction("Index", "Home");
     }
 }
-

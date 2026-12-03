@@ -1,4 +1,5 @@
-﻿@{
+﻿@model SignupViewModel
+@{
     ViewData["Title"] = "Sign up";
 }
 
@@ -9,23 +10,25 @@
     </div>
 
     <form class="card p-6" method="post" asp-action="Index">
+        <div asp-validation-summary="ModelOnly" class="alert alert-error mb-5"></div>
+
         <div>
-            <label class="form-label" for="Email">Email</label>
-            <input class="form-input" type="email" id="Email" name="Email"
-                   required autofocus autocomplete="email" placeholder="you@example.com" />
+            <label class="form-label" asp-for="Email">Email</label>
+            <input class="form-input" asp-for="Email" required autofocus
+                   autocomplete="email" placeholder="you@example.com" />
+            <span class="field-error" asp-validation-for="Email"></span>
         </div>
 
         <div class="mt-5">
-            <label class="form-label" for="Password">Password</label>
-            <input class="form-input" type="password" id="Password" name="Password"
-                   required minlength="8" autocomplete="new-password" />
-            <span class="meta mt-1.5 block">At least 8 characters.</span>
+            <label class="form-label" asp-for="Password">Password</label>
+            <input class="form-input" asp-for="Password" required minlength="8" autocomplete="new-password" />
+            <span class="field-error" asp-validation-for="Password"></span>
         </div>
 
         <div class="mt-5">
-            <label class="form-label" for="ConfirmPassword">Confirm password</label>
-            <input class="form-input" type="password" id="ConfirmPassword" name="ConfirmPassword"
-                   required minlength="8" autocomplete="new-password" />
+            <label class="form-label" asp-for="ConfirmPassword">Confirm password</label>
+            <input class="form-input" asp-for="ConfirmPassword" required minlength="8" autocomplete="new-password" />
+            <span class="field-error" asp-validation-for="ConfirmPassword"></span>
         </div>
 
         <button type="submit" class="btn mt-6 w-full">Create account</button>

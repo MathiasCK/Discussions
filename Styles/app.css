@@ -15,6 +15,10 @@
 }
 
 @layer components {
+  .validation-summary-valid {
+    @apply hidden;
+  }
+
   .comment-list:has(li) + .empty-state {
     @apply hidden;
   }
