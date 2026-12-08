@@ -74,20 +74,29 @@ public class DiscussionsRepository : IDiscussionsRepository
         }
     }
 
-    public async Task<bool> Update(Discussion discussion)
+    public async Task<bool> Update(string id, string topic, string body)
     {
         try
         {
+            var discussion = await _db.Discussions.FirstOrDefaultAsync(d => d.Id == id);
+
+
+            if (discussion is null)
+            {
+                return false;
+            }
+
+            discussion.Topic = topic;
+            discussion.Body = body;
             discussion.Updated = DateTime.Now;
 
-            _db.Discussions.Update(discussion);
             await _db.SaveChangesAsync();
-            _logger.LogInformation("Updated discussion {DiscussionId}", discussion.Id);
+            _logger.LogInformation("Updated discussion {DiscussionId}", id);
             return true;
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Could not update discussion {DiscussionId}", discussion.Id);
+            _logger.LogError(e, "Could not update discussion {DiscussionId}", id);
             return false;
         }
     }

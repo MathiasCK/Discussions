@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using Discussions.DAL;
 using Discussions.Models;
+using Discussions.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,29 +13,21 @@ public class DiscussionsController : Controller
 {
     private readonly IDiscussionsRepository _discussionsRepository;
 
-    public DiscussionsController(IDiscussionsRepository discussionsRepository, ILogger<DiscussionsRepository> logger)
+    public DiscussionsController(IDiscussionsRepository discussionsRepository)
     {
         _discussionsRepository = discussionsRepository;
     }
+
+    private string? CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
     public async Task<IActionResult> Index()
     {
         var discussions = await _discussionsRepository.FetchDiscussions();
 
-        if (discussions == null)
+        if (discussions is null)
         {
             TempData["ErrorMessage"] = "Discussions could not be fetched";
             return RedirectToAction("Index", "Home");
-        }
-
-        if (TempData.ContainsKey("ErrorMessage"))
-        {
-            ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
-        }
-
-        if (TempData.ContainsKey("SuccessMessage"))
-        {
-            ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
         }
 
         return View(discussions);
@@ -41,23 +35,12 @@ public class DiscussionsController : Controller
 
     public async Task<IActionResult> Details(string id)
     {
-
         var discussion = await _discussionsRepository.FetchDiscussion(id);
 
-        if (TempData.ContainsKey("SuccessMessage"))
-        {
-            ViewBag.SuccessMessage = TempData["SuccessMessage"]?.ToString();
-        }
-
-        if (TempData.ContainsKey("ErrorMessage"))
-        {
-            ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
-        }
-
-        if (discussion == null)
+        if (discussion is null)
         {
             TempData["ErrorMessage"] = "Discussion could not be fetched";
-            return RedirectToAction("Index", "Discussions");
+            return RedirectToAction(nameof(Index));
         }
 
         return View(discussion);
@@ -65,97 +48,139 @@ public class DiscussionsController : Controller
 
     public IActionResult Create()
     {
-        if (TempData.ContainsKey("ErrorMessage"))
-        {
-            ViewBag.ErrorMessage = TempData["ErrorMessage"]?.ToString();
-        }
-
-        return View();
+        return View(new DiscussionFormViewModel());
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(Discussion discussion)
+    public async Task<IActionResult> Create(DiscussionFormViewModel form)
     {
+        if (!ModelState.IsValid)
+        {
+            return View(form);
+        }
 
         var userEmail = User.Identity?.Name;
 
         if (userEmail is null)
         {
-            return RedirectToAction("Index", "Login");
+            return Forbid();
         }
 
-        Discussion newDiscussion = new()
+        var discussion = new Discussion
         {
             Id = Guid.NewGuid().ToString(),
-            Topic = discussion.Topic,
-            Body = discussion.Body,
+            Topic = form.Topic,
+            Body = form.Body,
             Created = DateTime.Now,
             Updated = DateTime.Now,
         };
 
-        bool created = await _discussionsRepository.CreateDiscussion(newDiscussion, userEmail);
+        var created = await _discussionsRepository.CreateDiscussion(discussion, userEmail);
 
         if (!created)
         {
-            TempData["ErrorMessage"] = "Discussion could not be created";
-            return RedirectToAction("Create", "Discussions");
+            ModelState.AddModelError(string.Empty, "Discussion could not be created. Please try again.");
+            return View(form);
         }
 
         TempData["SuccessMessage"] = "Discussion created";
-        return RedirectToAction("Details", "Discussions", new { id = newDiscussion.Id });
+        return RedirectToAction(nameof(Details), new { id = discussion.Id });
     }
-
     public async Task<IActionResult> Update(string id)
     {
-
         var discussion = await _discussionsRepository.FetchDiscussion(id);
 
-        if (discussion == null)
+        if (discussion is null)
         {
             TempData["ErrorMessage"] = "Discussion could not be fetched";
-            return RedirectToAction("Index", "Discussions");
+            return RedirectToAction(nameof(Index));
         }
-        return View(discussion);
+
+        if (discussion.Author?.Id != CurrentUserId)
+        {
+            return Forbid();
+        }
+
+        return View(new DiscussionFormViewModel
+        {
+            Id = discussion.Id,
+            Topic = discussion.Topic,
+            Body = discussion.Body,
+        });
     }
 
     [HttpPost]
-    public async Task<IActionResult> UpdateConfirmed(Discussion discussion)
+    public async Task<IActionResult> UpdateConfirmed(DiscussionFormViewModel form)
     {
+        if (form.Id is null)
+        {
+            return BadRequest();
+        }
 
-        bool updated = await _discussionsRepository.Update(discussion);
+        if (!ModelState.IsValid)
+        {
+            return View(nameof(Update), form);
+        }
+
+        var discussion = await _discussionsRepository.FetchDiscussion(form.Id);
+
+        if (discussion is null)
+        {
+            TempData["ErrorMessage"] = "Discussion could not be fetched";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (discussion.Author?.Id != CurrentUserId)
+        {
+            return Forbid();
+        }
+
+        var updated = await _discussionsRepository.Update(form.Id, form.Topic, form.Body);
 
         if (!updated)
         {
-            TempData["ErrorMessage"] = "Discussion could not be updated";
-            return RedirectToAction("Details", "Discussions", new { id = discussion.Id });
+            ModelState.AddModelError(string.Empty, "Discussion could not be updated. Please try again.");
+            return View(nameof(Update), form);
         }
 
         TempData["SuccessMessage"] = "Discussion updated";
-        return RedirectToAction("Details", "Discussions", new { id = discussion.Id });
+        return RedirectToAction(nameof(Details), new { id = form.Id });
     }
 
     public async Task<IActionResult> Delete(string id)
     {
-
         var discussion = await _discussionsRepository.FetchDiscussion(id);
 
-        if (discussion == null)
+        if (discussion is null)
         {
             TempData["ErrorMessage"] = "Discussion could not be fetched";
-            return RedirectToAction("Index", "Discussions");
+            return RedirectToAction(nameof(Index));
         }
+
+        if (discussion.Author?.Id != CurrentUserId)
+        {
+            return Forbid();
+        }
+
         return View(discussion);
     }
 
     [HttpPost]
     public async Task<IActionResult> DeleteConfirmed(string id)
     {
-        bool deleted = await _discussionsRepository.DeleteDiscussion(id);
+        var discussion = await _discussionsRepository.FetchDiscussion(id);
+
+        if (discussion is null || discussion.Author?.Id != CurrentUserId)
+        {
+            return Forbid();
+        }
+
+        var deleted = await _discussionsRepository.DeleteDiscussion(id);
 
         if (!deleted)
         {
             TempData["ErrorMessage"] = "Discussion could not be deleted";
-            return RedirectToAction("Index", "Discussions");
+            return RedirectToAction(nameof(Index));
         }
 
         TempData["SuccessMessage"] = "Discussion deleted";

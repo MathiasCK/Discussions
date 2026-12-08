@@ -1,4 +1,4 @@
-﻿@model Discussion
+﻿@model DiscussionFormViewModel
 @{
     ViewData["Title"] = "New discussion";
 }
@@ -14,6 +14,7 @@
 <p class="meta mt-1">Start a conversation others can reply to.</p>
 
 <form class="card mt-6 p-6" asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-error mb-5"></div>
     <div>
         <label class="form-label" asp-for="Topic">Topic</label>
         <input class="form-input" asp-for="Topic" maxlength="50" required autofocus placeholder="What is this about?" />

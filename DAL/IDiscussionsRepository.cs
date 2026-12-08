@@ -7,7 +7,7 @@ public interface IDiscussionsRepository
     Task<IEnumerable<Discussion>?> FetchDiscussions();
     Task<Discussion?> FetchDiscussion(string id);
     Task<bool> CreateDiscussion(Discussion discussion, string authorEmail);
-    Task<bool> Update(Discussion discussion);
+    Task<bool> Update(string id, string topic, string body);
     Task<bool> DeleteDiscussion(string id);
 }
 

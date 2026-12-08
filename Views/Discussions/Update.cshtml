@@ -1,4 +1,4 @@
-﻿@model Discussion
+﻿@model DiscussionFormViewModel
 @{
     ViewData["Title"] = $"Edit {Model.Topic}";
 }
@@ -14,7 +14,6 @@
 
 <form class="card mt-6 p-6" asp-action="UpdateConfirmed" asp-route-id="@Model.Id" method="post">
     <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="Created" />
 
     <div>
         <label class="form-label" asp-for="Topic">Topic</label>
