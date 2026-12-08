@@ -15,16 +15,12 @@ partial class DBModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203001821_InitialCreate";
+    public override string LastMigrationId => "20261208201409_AddTwoFactor";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Proxies:ChangeTracking", false)
-            .HasAnnotation("Proxies:CheckEquality", false)
-            .HasAnnotation("Proxies:LazyLoading", true);
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
 
         modelBuilder.Entity("Discussions.Models.Comment", b =>
             {
@@ -84,6 +80,27 @@ partial class DBModelSnapshot : ModelSnapshot
                 b.ToTable("Discussions");
             });
 
+        modelBuilder.Entity("Discussions.Models.RecoveryCode", b =>
+            {
+                b.Property<string>("Id")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("CodeHash")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime?>("UsedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("RecoveryCodes");
+            });
+
         modelBuilder.Entity("Discussions.Models.User", b =>
             {
                 b.Property<string>("Id")
@@ -95,6 +112,12 @@ partial class DBModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Password")
                     .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime?>("TotpEnabledAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TotpSecret")
                     .HasColumnType("TEXT");
 
                 b.HasKey("Id");

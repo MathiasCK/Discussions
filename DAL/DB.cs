@@ -12,5 +12,7 @@ public class DB : DbContext
     public DbSet<Discussion> Discussions { get; set; }
     public DbSet<Comment> Comments { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<RecoveryCode> RecoveryCodes { get; set; }
+
 }
 
