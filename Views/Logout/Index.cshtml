@@ -1,7 +1,23 @@
-﻿<h4>Are you sure you want to logout?</h4>
+﻿@{
+    ViewData["Title"] = "Sign out";
 
-<form asp-action="Confirm" method="post">
-    <button type="submit" class="btn btn-danger">Yes, logout</button>
-    <a asp-controller="Discussions" asp-action="Index" class="btn btn-primary">Cancel</a>
-</form>
+    var email = User.Identity?.Name ?? "";
+    var initial = string.IsNullOrEmpty(email) ? "?" : email[..1];
+}
 
+<div class="mx-auto max-w-sm">
+    <div class="card p-8 text-center">
+        <span class="avatar mx-auto size-12 text-base">@initial</span>
+
+        <h1 class="mt-4 text-lg font-semibold tracking-tight">Sign out?</h1>
+        <p class="meta mt-1.5">
+            You're signed in as
+            <span class="font-medium text-neutral-700 dark:text-neutral-300">@email</span>
+        </p>
+
+        <form class="mt-6 flex items-center justify-center gap-3" asp-action="Confirm" method="post">
+            <a class="btn-secondary" asp-controller="Discussions" asp-action="Index">Cancel</a>
+            <button type="submit" class="btn">Sign out</button>
+        </form>
+    </div>
+</div>
