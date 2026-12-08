@@ -7,6 +7,8 @@ namespace Discussions.Extensions;
 
 public static class HttpContextExtensions
 {
+    public const string TwoFactorScheme = "Discussions.TwoFactor";
+
     public static async Task SignInUserAsync(this HttpContext httpContext, User user)
     {
         var claims = new List<Claim>
@@ -21,4 +23,23 @@ public static class HttpContextExtensions
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity));
     }
+
+    public static Task SignInPartialAsync(this HttpContext httpContext, User user)
+    {
+        var identity = new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, user.Id)],
+            TwoFactorScheme);
+
+        return httpContext.SignInAsync(TwoFactorScheme, new ClaimsPrincipal(identity));
+    }
+
+    public static async Task<string?> GetPendingTwoFactorUserIdAsync(this HttpContext httpContext)
+    {
+        var result = await httpContext.AuthenticateAsync(TwoFactorScheme);
+
+        return result.Succeeded
+            ? result.Principal?.FindFirstValue(ClaimTypes.NameIdentifier)
+            : null;
+    }
+
 }
