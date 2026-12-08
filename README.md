@@ -2,8 +2,7 @@
 
 A server-rendered discussion forum built with ASP.NET Core MVC, EF Core and htmx — threads, replies and cookie authentication, with no SPA framework anywhere.
 
-<!-- TODO: replace with a screenshot of the current UI -->
-<img width="1366" alt="Discussions" src="https://github.com/MathiasCK/Discussions/assets/26365473/9a7d6470-ed33-465a-991b-11ce0d935bc3">
+<img width="1075" height="702" alt="Screenshot 2026-12-08 at 10 15 38" src="https://github.com/user-attachments/assets/283e59ac-314a-4f01-8be1-b25e3cc7fda0" />
 
 ## 📖 Overview
 
