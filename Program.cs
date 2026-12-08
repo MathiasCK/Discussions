@@ -12,6 +12,7 @@ builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<ISignupRepository, SignupRepository>();
 builder.Services.AddScoped<IDiscussionsRepository, DiscussionsRepository>();
 builder.Services.AddScoped<ICommentsRepository, CommentsRepository>();
+builder.Services.AddScoped<ITwoFactorRepository, TwoFactorRepository>();
 
 builder.Services.AddSingleton<ITotpService, TotpService>();
 
