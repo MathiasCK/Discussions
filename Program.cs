@@ -1,4 +1,5 @@
 using Discussions.DAL;
+using Discussions.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,8 @@ builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<ISignupRepository, SignupRepository>();
 builder.Services.AddScoped<IDiscussionsRepository, DiscussionsRepository>();
 builder.Services.AddScoped<ICommentsRepository, CommentsRepository>();
+
+builder.Services.AddSingleton<ITotpService, TotpService>();
 
 builder.Services.AddDbContext<DB>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DbConnection")));
