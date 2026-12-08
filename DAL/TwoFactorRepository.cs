@@ -39,4 +39,42 @@ public class TwoFactorRepository : ITwoFactorRepository
             return 0;
         }
     }
+
+    public async Task<bool> EnableTotp(string userId, string protectedSecret, IReadOnlyList<string> codeHashes)
+    {
+        try
+        {
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+            {
+                _logger.LogWarning("Could not enable TOTP for {UserId}: user not found", userId);
+                return false;
+            }
+
+            var existing = await _db.RecoveryCodes.Where(c => c.UserId == userId).ToListAsync();
+            _db.RecoveryCodes.RemoveRange(existing);
+
+            user.TotpSecret = protectedSecret;
+            user.TotpEnabledAt = DateTime.Now;
+
+            _db.RecoveryCodes.AddRange(codeHashes.Select(hash => new RecoveryCode
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserId = userId,
+                CodeHash = hash,
+            }));
+
+            await _db.SaveChangesAsync();
+            _logger.LogInformation("Enabled TOTP for {UserId}", userId);
+            return true;
+
+
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Could not enable TOTP for {UserId}", userId);
+            return false;
+        }
+    }
 }

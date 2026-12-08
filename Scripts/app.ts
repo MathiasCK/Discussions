@@ -68,12 +68,26 @@ const syncReplyCount = () => {
 	label.textContent = `${count} ${count === 1 ? "reply" : "replies"}`;
 };
 
+const copyCodes = (scope: ParentNode) => {
+	for (const el of scope.querySelectorAll<HTMLElement>("[data-copy-codes]")) {
+		el.addEventListener("click", async () => {
+			await navigator.clipboard.writeText(el.dataset.copyCodes ?? "");
+
+			const original = el.textContent;
+			el.textContent = "Copied";
+			setTimeout(() => {
+				el.textContent = original;
+			}, 1500);
+		});
+	}
+};
+
 
 const enhance = (scope: ParentNode) => {
 	autoDismiss(scope);
 	applyRelativeTimes(scope);
 	syncReplyCount();
-
+	copyCodes(scope);
 };
 
 enhance(document);

@@ -1,0 +1,27 @@
+@model string[]
+@{
+    ViewData["Title"] = "Recovery codes";
+}
+
+<h1 class="text-2xl font-semibold tracking-tight">Two-factor is on</h1>
+
+<div class="alert alert-error mt-6">
+    <div>
+        <p class="font-medium">Save these recovery codes now.</p>
+        <p class="mt-1">Each one signs you in once if you lose your phone. This is the only time they're shown.</p>
+    </div>
+</div>
+
+<div class="card mt-4 p-6">
+    <ul class="grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-sm">
+        @foreach (var code in Model)
+        {
+            <li class="tabular-nums">@code</li>
+        }
+    </ul>
+
+    <div class="mt-6 flex items-center gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+        <button type="button" class="btn-secondary" data-copy-codes="@string.Join("\n", Model)">Copy codes</button>
+        <a class="btn" asp-action="TwoFactor">Done</a>
+    </div>
+</div>
