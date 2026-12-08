@@ -23,7 +23,9 @@
     </form>
 
     <p class="meta mt-6 text-center">
+        Lost your phone?
         <a class="font-medium text-neutral-900 underline underline-offset-4 hover:text-neutral-600 dark:text-neutral-100 dark:hover:text-neutral-400"
-           asp-action="Index">Back to sign in</a>
+           asp-action="UseRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">Use a recovery code</a>
     </p>
+
 </div>

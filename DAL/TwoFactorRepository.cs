@@ -77,4 +77,31 @@ public class TwoFactorRepository : ITwoFactorRepository
             return false;
         }
     }
+
+    public async Task<bool> ConsumeRecoveryCode(string userId, string codeHash)
+    {
+        try
+        {
+            var code = await _db.RecoveryCodes
+           .FirstOrDefaultAsync(c => c.UserId == userId && c.CodeHash == codeHash && c.UsedAt == null);
+
+            if (code is null)
+            {
+                return false;
+            }
+
+            code.UsedAt = DateTime.Now;
+            await _db.SaveChangesAsync();
+
+            _logger.LogInformation("Consumed a recovery code for {UserId}", userId);
+            return true;
+
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Could not consume recovery code for {UserId}", userId);
+            return false;
+        }
+    }
 }
+
